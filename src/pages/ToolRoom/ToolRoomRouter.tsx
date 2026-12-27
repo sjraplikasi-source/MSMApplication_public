@@ -7,6 +7,8 @@ import Reports from "./pages/Reports";
 import ToolDetail from "./pages/ToolDetail";
 import Dashboard from "./pages/Dashboard";
 import ReturnTools from "./pages/ReturnTools";
+import StockReconciliation from "./pages/StockReconciliation";
+import ToolBoxManagement from "./pages/ToolBoxManagement";
 
 export default function ToolRoomRouter() {
   return (
@@ -18,7 +20,8 @@ export default function ToolRoomRouter() {
       <Route path="reports" element={<Reports />} />
       <Route path="detail/:id" element={<ToolDetail />} />
       <Route path="return-tools" element={<ReturnTools />} />
-
+      <Route path="reconciliation" element={<StockReconciliation />} />
+      <Route path="tool-boxes" element={<ToolBoxManagement />} />
     </Routes>
   );
 }

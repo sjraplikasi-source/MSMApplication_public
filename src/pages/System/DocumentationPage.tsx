@@ -54,6 +54,10 @@ const docs = [
     label: "Release Notes",
     file: "/docs/CHANGELOG_BASELINE.md",
   },
+  {
+    label: "Stock Reconciliation",
+    file: "/docs/STOCK_RECONCILIATION.md",
+  },
 ];
 
 export default function DocumentationPage() {

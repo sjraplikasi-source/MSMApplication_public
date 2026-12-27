@@ -11,6 +11,8 @@ interface UserType {
   email: string;
   name?: string | null;
   role?: string | null;
+  nrp?: string | null;
+  employee_id?: string | null;
 }
 
 interface AuthContextType {
@@ -36,7 +38,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const { data, error } = await supabase
     .from("users")
-    .select("id, email, name, role")
+    .select("id, email, name, role, nrp, employee_id")
     .eq("id", id)
     .maybeSingle();
 

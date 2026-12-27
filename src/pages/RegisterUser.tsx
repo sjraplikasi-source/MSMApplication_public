@@ -126,6 +126,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           <option value="superintendent">Superintendent</option>
           <option value="admin">Admin</option>
           <option value="SM">SM</option>
+          <option value="tool_keeper">Tool Keeper</option>
         </select>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button type="button" onClick={() => navigate(-1)} className="w-full bg-blue-600 text-white py-2 rounded">

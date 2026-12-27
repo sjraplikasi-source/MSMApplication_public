@@ -15,6 +15,7 @@ const ALLOWED_ROLES = [
   "engineer",
   "admin",
   "SM",
+  "tool_keeper",
 ];
 
 const corsHeaders = {
@@ -336,6 +337,48 @@ export default {
       }
 
       // ========================================
+      // MAP USER TO EMPLOYEE
+      // ========================================
+
+let employeeId: string | null = null;
+
+if (nrp) {
+  const {
+    data: employee,
+    error: employeeLookupError,
+  } = await adminClient
+    .from("employees")
+    .select("id, name, register_number")
+    .eq("register_number", nrp)
+    .maybeSingle();
+
+  if (employeeLookupError) {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Gagal memeriksa data karyawan.",
+      },
+      500
+    );
+  }
+
+  if (employee) {
+    employeeId = employee.id;
+  }
+}
+
+// Tool Keeper wajib terhubung ke Employee
+if (role === "tool_keeper" && !employeeId) {
+  return jsonResponse(
+    {
+      success: false,
+      error: "NRP tidak ditemukan pada master Employee. Periksa NRP terlebih dahulu.",
+    },
+    400
+  );
+}
+
+      // ========================================
       // 9. CREATE AUTH USER
       // ========================================
 
@@ -392,6 +435,7 @@ export default {
         nrp: nrp || null,
         username: username || null,
         role,
+        employee_id: employeeId,
       };
 
       const {

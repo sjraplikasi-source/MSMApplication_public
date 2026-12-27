@@ -272,6 +272,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       "/supply/backlog",
       "/system/documentation",
     ],
+    toolkeeper: [
+     "/toolroom/dashboard",
+     "/toolroom/list",
+     "/toolroom/borrow",
+     "/toolroom/reports",
+     "/toolroom/return-tools",
+     "/toolroom/reconciliation",
+],
   };
 
   const matchPrefix = (prefix: string, target: string) =>
@@ -321,6 +329,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { path: "/toolroom/borrow", label: "Form Loan", icon: ClipboardList },
     { path: "/toolroom/reports", label: "Reports", icon: BarChart2 },
     { path: "/toolroom/return-tools", label: "Return Tools", icon: CheckCircle },
+    { path: "/toolroom/reconciliation", label: "Stock Reconciliation", icon: ClipboardList },
+    { path: "/toolroom/tool-boxes", label: "Tool Boxes", icon: Wrench },
   ];
 
   const NAV_SUPPLY: NavItem[] = [

@@ -36,41 +36,75 @@ export default function ReturnTools() {
     setShowModal(true);
   };
 
-  const handleReturnSubmit = async (photo: File) => {
-    if (!selectedLoan) return;
+const handleReturnSubmit = async (photo: File) => {
+  if (!selectedLoan) return;
 
-    try {
-      const fileName = `${selectedLoan.id}-${Date.now()}.${photo.name.split(".").pop()}`;
-      const { data: uploadData, error: uploadError } = await supabase.storage
+  let uploadedFileName: string | null = null;
+
+  try {
+    const extension = photo.name.split(".").pop() || "jpg";
+
+    const fileName =
+      `${selectedLoan.id}-${Date.now()}.${extension}`;
+
+    uploadedFileName = fileName;
+
+    // 1. Upload foto
+    const { error: uploadError } = await supabase.storage
+      .from("tool-returns")
+      .upload(fileName, photo);
+
+    if (uploadError) throw uploadError;
+
+    // 2. Ambil public URL
+    const { data } = supabase.storage
+      .from("tool-returns")
+      .getPublicUrl(fileName);
+
+    const publicUrl = data.publicUrl;
+
+    // 3. Jalankan transaksi pengembalian melalui RPC
+    const { error: returnError } = await supabase.rpc(
+      "return_tool_loan",
+      {
+        p_loan_id: selectedLoan.id,
+        p_return_photo_url: publicUrl,
+      }
+    );
+
+    if (returnError) throw returnError;
+
+    // 4. Transaksi berhasil
+    uploadedFileName = null;
+
+    toast.success(
+      "Tool berhasil dikembalikan dan stok telah diperbarui"
+    );
+
+    setShowModal(false);
+    setSelectedLoan(null);
+
+    await fetchBorrowedTools();
+
+  } catch (err: any) {
+    console.error("RETURN ERROR:", err);
+
+    // Hapus foto jika transaksi database gagal
+    if (uploadedFileName) {
+      const { error: cleanupError } = await supabase.storage
         .from("tool-returns")
-        .upload(fileName, photo);
+        .remove([uploadedFileName]);
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from("tool-returns")
-        .getPublicUrl(fileName);
-
-      const { error: updateError } = await supabase
-        .from("tool_loans")
-        .update({
-          status: "returned",
-          returned_at: new Date().toISOString(),
-          return_photo_url: publicUrl,
-        })
-        .eq("id", selectedLoan.id);
-
-      if (updateError) throw updateError;
-
-      toast.success("Tool berhasil dikembalikan");
-      setShowModal(false);
-      setSelectedLoan(null);
-      fetchBorrowedTools();
-    } catch (err) {
-      console.error(err);
-      toast.error("Gagal mengembalikan alat");
+      if (cleanupError) {
+        console.error("Gagal membersihkan foto:", cleanupError);
+      }
     }
-  };
+
+    toast.error(
+      "Gagal mengembalikan tools: " + err.message
+    );
+  }
+};
 
   return (
     <div className="space-y-6">
