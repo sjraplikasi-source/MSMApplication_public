@@ -27,7 +27,7 @@ export const useReportById = (id: string) => {
           problems:problems_id (id, name),
           activity:activity_id (id, name),
           activity_type:activity_type_id (id, name),
-          repair_reports_manpower ( manpower (id, name) )
+          repair_reports_manpower ( employee:employees!repair_reports_manpower_employee_id_fkey (id, name) )
         `)
         .eq('id', id)
         .single();

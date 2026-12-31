@@ -11,7 +11,7 @@ export const exportShutdownSchedule = async (shutdownEventId: string, eventTitle
       .from('backlogs')
       .select(`
         problem, unit_code, scheduled_date,
-        assigned_mechanics:backlog_assignments(manpower(name)),
+        assigned_mechanics:backlog_assignments(employee:employees!backlog_assignments_employee_id_fkey(name)),
         additional_manpower:backlog_manpower(skill_required, qty),
         tools:backlog_tools(tool_name, qty)
       `)
@@ -31,7 +31,7 @@ export const exportShutdownSchedule = async (shutdownEventId: string, eventTitle
       'Activity (Problem)': item.problem,
       'Unit': item.unit_code,
       'Tanggal': item.scheduled_date ? format(new Date(item.scheduled_date), 'dd-MMM-yyyy') : '',
-      'Manpower Allocation': item.assigned_mechanics.map(m => m.manpower.name).join(', '),
+      'Manpower Allocation': (item.assigned_mechanics || []).map(m => m.employee?.name).filter(Boolean).join(', '),
       'Tools': item.tools.map(t => `${t.tool_name} (Qty: ${t.qty})`).join(', '),
       'Manpower Need': item.additional_manpower.map(m => `${m.skill_required} (Qty: ${m.qty})`).join(', '),
       'Remarks': '', // Kolom kosong untuk diisi manual jika perlu

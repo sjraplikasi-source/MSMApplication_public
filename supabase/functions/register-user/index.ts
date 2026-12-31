@@ -28,6 +28,8 @@ interface EmployeeRow {
   register_number: string | null;
   position: string;
   department: string;
+  employment_status: string;
+  employment_type: string;
 }
 
 interface UserProfileRow {
@@ -65,7 +67,7 @@ function normalizeNrp(value: string | null | undefined): string {
 
 function isPlaceholderNrp(value: string | null | undefined): boolean {
   const nrp = normalizeNrp(value);
-  return !nrp || ["0", "ADMIN", "000000", "0000000"].includes(nrp);
+  return !nrp || ["0", "ADMIN", "000000", "0000000", "ADMIN001"].includes(nrp);
 }
 
 function isUuid(value: string): boolean {
@@ -135,7 +137,9 @@ async function listEmployees(adminClient: ReturnType<typeof createClient>) {
   const [{ data: employeeRows, error: employeeError }, { data: profileRows, error: profileError }] = await Promise.all([
     adminClient
       .from("employees")
-      .select("id, name, register_number, position, department")
+      .select("id, name, register_number, position, department, employment_status, employment_type")
+      .eq("employment_status", "active")
+      .in("employment_type", ["employee", "contractor"])
       .order("name", { ascending: true }),
     adminClient
       .from("users")
@@ -151,7 +155,8 @@ async function listEmployees(adminClient: ReturnType<typeof createClient>) {
   const result = employees.map((employee) => {
     const employeeProfiles = profiles.filter((profile) => profile.employee_id === employee.id);
     const nrp = normalizeNrp(employee.register_number);
-    const sameNrpProfiles = nrp
+    // ADMIN001/admin001 adalah NRP testing dan tidak ikut matching profil.
+    const sameNrpProfiles = nrp && !isPlaceholderNrp(employee.register_number)
       ? profiles.filter((profile) => normalizeNrp(profile.nrp) === nrp)
       : [];
 
@@ -202,13 +207,29 @@ async function registerUser(adminClient: ReturnType<typeof createClient>, caller
 
   const { data: employee, error: employeeError } = await adminClient
     .from("employees")
-    .select("id, name, register_number, position, department")
+    .select("id, name, register_number, position, department, employment_status, employment_type")
     .eq("id", employeeId)
     .maybeSingle();
 
   if (employeeError) throw new Error(`Gagal memeriksa Employee Master: ${employeeError.message}`);
   if (!employee) {
     return jsonResponse({ success: false, code: "EMPLOYEE_NOT_FOUND", error: "Employee tidak ditemukan. Pastikan data sudah ada di Employee Master." }, 404);
+  }
+
+  if (employee.employment_status !== "active") {
+    return jsonResponse({
+      success: false,
+      code: "EMPLOYEE_NOT_ACTIVE",
+      error: "Employee belum berstatus Active. Periksa dan perbarui status kepegawaian di Employee Management sebelum membuat akun.",
+    }, 409);
+  }
+
+  if (!["employee", "contractor"].includes(employee.employment_type)) {
+    return jsonResponse({
+      success: false,
+      code: "EMPLOYEE_TYPE_UNCLASSIFIED",
+      error: "Tipe hubungan kerja Employee belum diklasifikasikan. Pilih Employee atau Contractor di Employee Management sebelum membuat akun.",
+    }, 409);
   }
 
   if (isPlaceholderNrp(employee.register_number)) {
@@ -236,9 +257,11 @@ async function registerUser(adminClient: ReturnType<typeof createClient>, caller
     }, 409);
   }
 
-  const sameNrpProfiles = (profiles || []).filter(
-    (profile: UserProfileRow) => normalizeNrp(profile.nrp) === normalizedNrp
-  );
+  const sameNrpProfiles = isPlaceholderNrp(employee.register_number)
+    ? []
+    : (profiles || []).filter(
+        (profile: UserProfileRow) => normalizeNrp(profile.nrp) === normalizedNrp
+      );
   if (sameNrpProfiles.length > 0) {
     const existing = sameNrpProfiles[0] as UserProfileRow;
     return jsonResponse({

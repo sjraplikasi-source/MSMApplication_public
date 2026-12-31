@@ -16,7 +16,7 @@ export const exportWorkScheduleExcel = async () => {
         spareparts:backlog_spareparts(*),
         tools:backlog_tools(*),
         additional_manpower:backlog_manpower(*),
-        assigned_mechanics:backlog_assignments(manpower(name, nrp))
+        assigned_mechanics:backlog_assignments(employee:employees!backlog_assignments_employee_id_fkey(name, register_number))
       `)
       .eq('status', 'dijadwalkan')
       .order('scheduled_date', { ascending: true });
@@ -33,7 +33,7 @@ export const exportWorkScheduleExcel = async () => {
       'Kode Registrasi': item.registration_code,
       'Unit': item.unit_code,
       'Problem': item.problem,
-      'Mekanik Bertugas': item.assigned_mechanics.map(m => m.manpower.name).join(',\n'),
+      'Mekanik Bertugas': (item.assigned_mechanics || []).map(m => m.employee?.name).filter(Boolean).join(',\n'),
       'Catatan Eksekusi': item.execution_notes,
       'Dijadwalkan Oleh': item.scheduled_by?.name,
       'Tanggal Lapor': item.date ? format(new Date(item.date), 'dd-MMM-yyyy') : '',

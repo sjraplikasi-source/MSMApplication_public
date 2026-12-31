@@ -343,6 +343,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   ];
 
   const NAV_ADMIN: NavItem[] = [
+    { path: "/employee-management", label: "Employee Master", icon: UserRound },
     { path: "/register", label: "User Register", icon: UserPlus },
     { path: "/konfigurasi", label: "Configuration", icon: Settings },
     { path: "/aktivasi", label: "User Activation", icon: Users },

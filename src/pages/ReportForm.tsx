@@ -37,7 +37,7 @@ const ReportForm = () => {
     approved_name: '',
     approved_by_id: '',
     approved_by: null,
-    manpower_ids: [],
+    employee_ids: [],
     failure_id: '',
     diagnosis_id: '',
     reason_id: '',
@@ -106,14 +106,16 @@ const ReportForm = () => {
           .single();
 
         if (data) {
-          const { data: manpower } = await supabase
+          const { data: reportEmployees, error: reportEmployeesError } = await supabase
             .from('repair_reports_manpower')
-            .select('manpower_id')
+            .select('employee_id')
             .eq('report_id', id);
+
+          if (reportEmployeesError) throw reportEmployeesError;
 
           setForm({
             ...data,
-            manpower_ids: (manpower || []).map((m: any) => m.manpower_id)
+            employee_ids: (reportEmployees || []).map((row: any) => row.employee_id)
           });
         } else {
           setForm({ ...emptyForm, submitted_by: user?.id || '' });
@@ -121,7 +123,18 @@ const ReportForm = () => {
       } else {
         const saved = localStorage.getItem('unsavedReportForm');
         if (saved) {
-          setForm(JSON.parse(saved));
+          const savedForm = JSON.parse(saved);
+          const hasLegacyManpowerIds = Array.isArray(savedForm.manpower_ids) && !Array.isArray(savedForm.employee_ids);
+          // Draft lama memakai UUID public.manpower. Jangan kirim UUID tersebut
+          // sebagai employee_id karena identitas UUID berubah saat cutover.
+          delete savedForm.manpower_ids;
+          setForm({
+            ...savedForm,
+            employee_ids: Array.isArray(savedForm.employee_ids) ? savedForm.employee_ids : []
+          });
+          if (hasLegacyManpowerIds) {
+            setError('Draft lokal berasal dari versi Manpower lama. Pilih ulang mekanik sebelum menyimpan laporan.');
+          }
         } else {
           setForm({ ...emptyForm, submitted_by: user?.id || '' });
         }
@@ -135,14 +148,21 @@ const ReportForm = () => {
     const loadMasters = async () => {
       const tables = [
         'equipment', 'failure', 'diagnosis', 'action', 'instruction', 'reason', 'sub_component',
-        'finding', 'problems', 'activities', 'activity_type', 'area', 'manpower'
+        'finding', 'problems', 'activities', 'activity_type', 'area', 'employees'
       ];
       const result: any = {};
 
       const fetchTable = async (table: string) => {
         try {
-          const columns = table === 'equipment' ? 'id, name, code' : 'id, name';
-          const { data } = await supabase.from(table).select(columns);
+          const columns = table === 'equipment'
+            ? 'id, name, code'
+            : table === 'employees'
+              ? 'id, name, register_number, employment_status, employment_type'
+              : 'id, name';
+          let query = supabase.from(table).select(columns);
+          if (table === 'employees') query = query.order('name', { ascending: true });
+          const { data, error } = await query;
+          if (error) throw error;
           return data || [];
         } catch {
           console.warn(`Gagal load ${table}`);
@@ -267,7 +287,9 @@ const ReportForm = () => {
     setLoading(true);
     setError(null);
 
-    const { manpower_ids, ...payload } = form;
+    const { employee_ids, ...payload } = form;
+    // Bersihkan field legacy jika masih tertinggal dari draft versi lama.
+    delete (payload as any).manpower_ids;
     const cleanedPayload = {
       ...Object.fromEntries(
         Object.entries(payload).map(([k, v]) => [k, v === '' ? null : v])
@@ -316,7 +338,7 @@ const ReportForm = () => {
         dataRes = { id };
 
         if (!error) {
-          await updateManpowerRelation(id, manpower_ids);
+          await updateEmployeeRelation(id, employee_ids || []);
         }
       } else {
         const { data, error } = await supabase
@@ -328,7 +350,7 @@ const ReportForm = () => {
 
         if (!error && dataRes) {
           createdReportId = dataRes.id;
-          await updateManpowerRelation(dataRes.id, manpower_ids);
+          await updateEmployeeRelation(dataRes.id, employee_ids || []);
         }
       }
 
@@ -385,7 +407,8 @@ const ReportForm = () => {
     setLoading(true);
     setError(null);
 
-    const { manpower_ids, ...payload } = form;
+    const { employee_ids, ...payload } = form;
+    delete (payload as any).manpower_ids;
 
     const cleanedPayload = {
       ...Object.fromEntries(
@@ -408,13 +431,13 @@ const ReportForm = () => {
       return;
     }
 
-    await updateManpowerRelation(id, manpower_ids);
+    await updateEmployeeRelation(id, employee_ids || []);
 
     setLoading(false);
     navigate('/validasi');
   };
 
-  const updateManpowerRelation = async (reportId: string, manpowerIds: any[]) => {
+  const updateEmployeeRelation = async (reportId: string, employeeIds: string[]) => {
     const { error: deleteError } = await supabase
       .from('repair_reports_manpower')
       .delete()
@@ -424,10 +447,10 @@ const ReportForm = () => {
       throw new Error(deleteError.message);
     }
 
-    if (manpowerIds && manpowerIds.length) {
-      const inserts = manpowerIds.map((mid: string) => ({
+    if (employeeIds && employeeIds.length) {
+      const inserts = employeeIds.map((employeeId: string) => ({
         report_id: reportId,
-        manpower_id: mid,
+        employee_id: employeeId,
       }));
       const { error: insertError } = await supabase.from('repair_reports_manpower').insert(inserts);
 
@@ -462,8 +485,19 @@ const ReportForm = () => {
   };
 
   const renderMultiSelect = (label: string, field: string, source: string) => {
-    const options = (masters[source] || []).map((item: any) => ({ value: item.id, label: item.name }));
-    const selectedValues = options.filter((opt: any) => form[field]?.includes(opt.value));
+    const selectedIds: string[] = Array.isArray(form[field]) ? form[field] : [];
+    const options = (masters[source] || [])
+      .filter((item: any) =>
+        source !== 'employees' || item.employment_status === 'active' || selectedIds.includes(item.id)
+      )
+      .map((item: any) => {
+        const identity = item.register_number ? `${item.name} / ${item.register_number}` : item.name;
+        const inactiveSuffix = source === 'employees' && item.employment_status !== 'active'
+          ? ` [${item.employment_status || 'unverified'}]`
+          : '';
+        return { value: item.id, label: `${identity}${inactiveSuffix}` };
+      });
+    const selectedValues = options.filter((opt: any) => selectedIds.includes(opt.value));
 
     return (
       <div className="w-full sm:col-span-2">
@@ -554,7 +588,7 @@ const ReportForm = () => {
         {renderSearchSelect('Shift', 'shift', 'shift_enum')}
 
         {renderSearchSelect('Group Leader', 'approved_by_id', 'group_leaders')}
-        {renderMultiSelect('Manpower', 'manpower_ids', 'manpower')}
+        {renderMultiSelect('Mechanics / Manpower', 'employee_ids', 'employees')}
 
         {renderSearchSelect('Failure', 'failure_id', 'failure')}
         {renderSearchSelect('Diagnosis', 'diagnosis_id', 'diagnosis')}

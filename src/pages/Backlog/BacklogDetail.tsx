@@ -58,7 +58,7 @@ type Man = {
 };
 
 // dropdown mechanic
-type ManpowerOption = { value: string; label: string };
+type EmployeeOption = { value: string; label: string };
 
 const canCloseByRole = (role?: string | null) =>
   !!role &&
@@ -96,8 +96,8 @@ const BacklogDetail: React.FC = () => {
     return `${y}-${m}-${day}`;
   });
 
-  const [mechanicOptions, setMechanicOptions] = useState<ManpowerOption[]>([]);
-  const [mechanics, setMechanics] = useState<ManpowerOption[]>([]); 
+  const [mechanicOptions, setMechanicOptions] = useState<EmployeeOption[]>([]);
+  const [mechanics, setMechanics] = useState<EmployeeOption[]>([]); 
 
   // --- LOGIKA UNTUK MENENTUKAN APAKAH TOMBOL EDIT MUNCUL ---
   const canEdit = useMemo(() => {
@@ -153,10 +153,11 @@ const BacklogDetail: React.FC = () => {
             .order("created_at", { ascending: true }),
         ]);
 
-        // manpower list for dropdown
+        // Employee Master: hanya personel berstatus aktif yang dapat dipilih untuk closing baru.
         const { data: mm, error: mmErr } = await supabase
-          .from("manpower")
-          .select("id, name, nrp")
+          .from("employees")
+          .select("id, name, register_number, employment_status")
+          .eq("employment_status", "active")
           .order("name", { ascending: true });
         if (mmErr) throw mmErr;
 
@@ -169,7 +170,7 @@ const BacklogDetail: React.FC = () => {
           const opts =
             (mm || []).map((row: any) => ({
               value: row.id as string,
-              label: row.nrp ? `${row.name} / ${row.nrp}` : row.name,
+              label: row.register_number ? `${row.name} / ${row.register_number}` : row.name,
             })) ?? [];
           setMechanicOptions(opts);
         }
@@ -542,7 +543,7 @@ const BacklogDetail: React.FC = () => {
                 <Select
                   options={mechanicOptions}
                   value={mechanics}
-                  onChange={(opts) => setMechanics((opts as ManpowerOption[]) || [])}
+                  onChange={(opts) => setMechanics((opts as EmployeeOption[]) || [])}
                   placeholder="Cari / pilih mekanik…"
                   isSearchable
                   isMulti

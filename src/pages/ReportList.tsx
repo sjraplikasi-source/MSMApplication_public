@@ -56,7 +56,7 @@ const ReportList = () => {
           start_date,
           part_causing_failure,
           repair_reports_manpower (
-            manpower ( name )
+            employee:employees!repair_reports_manpower_employee_id_fkey ( name )
           )
         `, { count: 'exact' });
 
@@ -169,7 +169,7 @@ const ReportList = () => {
       header: 'Manpower',
       cell: ({ row }: any) =>
         row.original.repair_reports_manpower
-          ?.map((m: any) => m.manpower?.name)
+          ?.map((m: any) => m.employee?.name)
           .join(', ') || '-',
     },
     {

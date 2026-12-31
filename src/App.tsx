@@ -9,6 +9,7 @@ import Layout from "./components/Layout";
 import HomePage from "./pages/HomePage";
 import Login from "./pages/Login";
 import RegisterUser from "./pages/RegisterUser";
+import EmployeeManagement from "./pages/EmployeeManagement";
 import Dashboard from "./pages/Dashboard";
 import ReportList from "./pages/ReportList";
 import ReportDetail from "./pages/ReportDetail";
@@ -104,6 +105,7 @@ function AppRoutes() {
         {/* Admin Area */}
         <Route path="/konfigurasi" element={<ProtectedRoute adminOnly><Layout><Configuration /></Layout></ProtectedRoute>} />
         <Route path="/aktivasi" element={<ProtectedRoute adminOnly><Layout><UserActivation /></Layout></ProtectedRoute>} />
+        <Route path="/employee-management" element={<ProtectedRoute adminOnly><Layout><EmployeeManagement /></Layout></ProtectedRoute>} />
 
         {/* Pareto */}
         <Route path="/pareto" element={<ProtectedRoute><Layout><BreakdownParetoPage /></Layout></ProtectedRoute>} />

@@ -13,7 +13,7 @@ type Backlog = {
   status: string;
 };
 
-type ManpowerOption = { value: string; label: string };
+type EmployeeOption = { value: string; label: string };
 type ShutdownEventOption = { value: string; label: string };
 
 const BacklogScheduling: React.FC = () => {
@@ -28,8 +28,8 @@ const BacklogScheduling: React.FC = () => {
 
   const [selectedBacklog, setSelectedBacklog] = useState<Backlog | null>(null);
   const [scheduledDate, setScheduledDate] = useState("");
-  const [assignedMechanics, setAssignedMechanics] = useState<ManpowerOption[]>([]);
-  const [mechanicOptions, setMechanicOptions] = useState<ManpowerOption[]>([]);
+  const [assignedMechanics, setAssignedMechanics] = useState<EmployeeOption[]>([]);
+  const [mechanicOptions, setMechanicOptions] = useState<EmployeeOption[]>([]);
   const [shutdownEvents, setShutdownEvents] = useState<ShutdownEventOption[]>([]);
   const [selectedShutdown, setSelectedShutdown] = useState<ShutdownEventOption | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -45,10 +45,16 @@ const BacklogScheduling: React.FC = () => {
       .in("status", ["siap_dijadwalkan", "menunggu_shutdown"])
       .order("date", { ascending: true });
 
-    const { data: mechanics } = await supabase
-      .from("manpower")
-      .select("id, name, nrp")
+    const { data: mechanics, error: mechanicsError } = await supabase
+      .from("employees")
+      .select("id, name, register_number, employment_status")
+      .eq("employment_status", "active")
       .order("name");
+
+    if (mechanicsError) {
+      console.error("Gagal memuat Employee Master untuk scheduling:", mechanicsError.message);
+      alert("Gagal memuat daftar Employee aktif: " + mechanicsError.message);
+    }
 
     const { data: events } = await supabase
       .from("shutdown_events")
@@ -61,7 +67,7 @@ const BacklogScheduling: React.FC = () => {
     setMechanicOptions(
       (mechanics || []).map((m: any) => ({
         value: m.id,
-        label: m.nrp ? `${m.name} / ${m.nrp}` : m.name,
+        label: m.register_number ? `${m.name} / ${m.register_number}` : m.name,
       }))
     );
 
@@ -133,29 +139,41 @@ const BacklogScheduling: React.FC = () => {
 
     setIsSaving(true);
 
-    await supabase
-      .from("backlogs")
-      .update({
-        status: "dijadwalkan",
-        scheduled_date: scheduledDate,
-        shutdown_event_id: activeTab === "shutdown" ? selectedShutdown?.value : null,
-        scheduled_by: user?.id,
-        scheduled_at: new Date().toISOString(),
-      })
-      .eq("id", selectedBacklog.id);
+    try {
+      const { error: backlogError } = await supabase
+        .from("backlogs")
+        .update({
+          status: "dijadwalkan",
+          scheduled_date: scheduledDate,
+          shutdown_event_id: activeTab === "shutdown" ? selectedShutdown?.value : null,
+          scheduled_by: user?.id,
+          scheduled_at: new Date().toISOString(),
+        })
+        .eq("id", selectedBacklog.id);
+      if (backlogError) throw backlogError;
 
-    await supabase.from("backlog_assignments").delete().eq("backlog_id", selectedBacklog.id);
+      const { error: deleteError } = await supabase
+        .from("backlog_assignments")
+        .delete()
+        .eq("backlog_id", selectedBacklog.id);
+      if (deleteError) throw deleteError;
 
-    const assignments = assignedMechanics.map((m) => ({
-      backlog_id: selectedBacklog.id,
-      manpower_id: m.value,
-    }));
+      const assignments = assignedMechanics.map((m) => ({
+        backlog_id: selectedBacklog.id,
+        employee_id: m.value,
+      }));
 
-    await supabase.from("backlog_assignments").insert(assignments);
+      const { error: insertError } = await supabase.from("backlog_assignments").insert(assignments);
+      if (insertError) throw insertError;
 
-    setSelectedBacklog(null);
-    fetchData();
-    setIsSaving(false);
+      setSelectedBacklog(null);
+      await fetchData();
+    } catch (error: any) {
+      console.error("Gagal menyimpan jadwal backlog:", error);
+      alert("Gagal menyimpan jadwal backlog: " + (error?.message || "Terjadi kesalahan sistem"));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

@@ -59,7 +59,7 @@ const Download = () => {
             part_number, mechanic_comment,
             status_breakdown, activity_status, status,
             submitted_by:submitted_by(id, name),
-            manpower:repair_reports_manpower(manpower:manpower_id(name)),
+            employees:repair_reports_manpower(employee:employees!repair_reports_manpower_employee_id_fkey(name)),
             duration, part_causing_failure
           `)
           .range(from, to); // <--- Teknik Pagination
@@ -142,7 +142,7 @@ const Download = () => {
         'Activity Status': item.activity_status || '',
         'Status': item.status || '',
         'Submitted By': item.submitted_by?.name || item.submitted_by?.id || '',
-        'Manpower': (item.manpower || []).map((m: any) => m.manpower?.name).join(', ')
+        'Mechanics / Manpower': (item.employees || []).map((row: any) => row.employee?.name).join(', ')
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(worksheetData);

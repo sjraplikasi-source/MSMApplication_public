@@ -41,7 +41,7 @@ type ReportData = {
   status: string;
   equipment: { name: string } | null;
   problems: { name: string } | null;
-  repair_reports_manpower: { manpower: { name: string } | null }[];
+  repair_reports_manpower: { employee: { name: string } | null }[];
   created_at: string;
   duration: number | null;
 };
@@ -142,7 +142,7 @@ export default function App() {
       // Query laporan utama (tidak berubah)
       const { data: reports, error } = await supabase
         .from('repair_reports')
-        .select(`*, equipment:equipment_id(name), problems:problems_id(name), repair_reports_manpower(manpower(name))`)
+        .select(`*, equipment:equipment_id(name), problems:problems_id(name), repair_reports_manpower(employee:employees!repair_reports_manpower_employee_id_fkey(name))`)
         .gte('created_at', startDate)
         .lte('created_at', endDate);
 
@@ -206,7 +206,7 @@ export default function App() {
       const mechanicMap = new Map<string, number>();
       reports.filter(r => r.status === 'approved').forEach(r => {
         r.repair_reports_manpower.forEach(m => {
-          const mechanicName = m.manpower?.name;
+          const mechanicName = m.employee?.name;
           if (mechanicName) {
             mechanicMap.set(mechanicName, (mechanicMap.get(mechanicName) || 0) + 1);
           }

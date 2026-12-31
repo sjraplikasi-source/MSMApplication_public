@@ -31,7 +31,7 @@ const WorkSchedule: React.FC = () => {
         .select(`
           id, scheduled_date, problem, unit_code,
           shutdown_event:shutdown_event_id (title),
-          backlog_assignments (manpower(id, name))
+          backlog_assignments (employee:employees!backlog_assignments_employee_id_fkey(id, name, register_number))
         `)
         .eq('status', 'dijadwalkan');
 
@@ -51,7 +51,7 @@ const WorkSchedule: React.FC = () => {
         resource: {
           isShutdown: !!b.shutdown_event,
           shutdownTitle: b.shutdown_event?.title,
-          mechanics: b.backlog_assignments.map(a => ({ id: a.manpower.id, name: a.manpower.name }))
+          mechanics: (b.backlog_assignments || []).map(a => a.employee).filter(Boolean).map(employee => ({ id: employee.id, name: employee.name }))
         }
       }));
       setEvents(calendarEvents);
@@ -61,8 +61,15 @@ const WorkSchedule: React.FC = () => {
       const uniqueUnits = new Map();
       backlogs.forEach(b => {
         uniqueUnits.set(b.unit_code, { value: b.unit_code, label: b.unit_code });
-        b.backlog_assignments.forEach(a => {
-            uniqueMechanics.set(a.manpower.id, { value: a.manpower.id, label: a.manpower.name });
+        (b.backlog_assignments || []).forEach(a => {
+            if (a.employee?.id) {
+              uniqueMechanics.set(a.employee.id, {
+                value: a.employee.id,
+                label: a.employee.register_number
+                  ? `${a.employee.name} / ${a.employee.register_number}`
+                  : a.employee.name
+              });
+            }
         });
       });
       setMechanicOptions(Array.from(uniqueMechanics.values()));

@@ -1,0 +1,116 @@
+﻿D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\context\AuthContext.tsx:15: employee_id?: string | null;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\context\AuthContext.tsx:41: .select("id, email, name, role, nrp, employee_id")
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\hooks\useReportById.ts:30: repair_reports_manpower ( manpower (id, name) )
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogDashboard.tsx:241: { name: 'Butuh Manpower Extra', value: needManpowerCount, filterKey: 'need_manpower', filterValue: 'true' },
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogDetail.tsx:156: // manpower list for dropdown
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogDetail.tsx:158: .from("manpower")
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogDetail.tsx:467: {/* Manpower */}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogDetail.tsx:470: <span className="font-semibold">Additional Manpower</span>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:51: const [manpower, setManpower] = useState<ManRow[]>([{ skill_required: '', qty: 1, remarks: '' }]);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:271: for (const item of manpower) {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:420: {/* Manpower */}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:422: <Checkbox id="manpower" checked={needManpower} onCheckedChange={(v) => setNeedManpower(!!v)} />
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:423: <Label htmlFor="manpower">Butuh Manpower</Label>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:427: {manpower.map((item, index) => (
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:430: onChange={(e) => { const u=[...manpower]; u[index].skill_required=e.target.value; setManpower(u); }}/>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:432: onChange={(e) => { const u=[...manpower]; u[index].qty=Number(e.target.value); setManpower(u); }}/>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:434: onChange={(e) => { const u=[...manpower]; u[index].remarks=e.target.value; setManpower(u); }}/>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:437: <Button type="button" onClick={() => setManpower([...manpower, { skill_required: '', qty: 1, remarks: '' }])}>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogForm.tsx:438: + Tambah Manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogScheduling.tsx:49: .from("manpower")
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogScheduling.tsx:147: await supabase.from("backlog_assignments").delete().eq("backlog_id", selectedBacklog.id);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogScheduling.tsx:151: manpower_id: m.value,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\BacklogScheduling.tsx:154: await supabase.from("backlog_assignments").insert(assignments);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:595: // ===== Manpower UI =====
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:598: {items.length === 0 && <div className="text-sm text-gray-500">Belum ada manpower.</div>}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:604: title="Manpower"
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:671: + Tambah Manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:829: // MANPOWER
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:953: <span>Butuh Manpower</span>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\EditBacklog.tsx:978: <h3 className="text-base font-semibold">Manpower</h3>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:47: type Manpower = {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:109: const [manpower, setManpower] = useState<Manpower[]>([]);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:181: // manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:260: const validateMan = (m: Manpower): ManErr => {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:289: manpower.forEach((m, i) => {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:362: const currentIds = manpower.map((x) => x.id!).filter(Boolean) as UUID[];
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:366: if (manpower.length) {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:367: const rows = manpower.map((m) => ({
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:484: <span>Butuh Manpower</span>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:725: {/* Manpower */}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:728: <SectionHeader title="Additional Manpower" />
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:729: {manpower.length === 0 && <div className="text-sm text-gray-500">Belum ada manpower.</div>}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:730: {manpower.map((m, i) => {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:735: title="Manpower"
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:736: onRemove={() => removeRow(manpower, setManpower, i, initManIds, setInitManIds)}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:745: onChange={(e) => updateRow(manpower, setManpower, i, "skill_required", e.target.value)}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:746: onBlur={() => setMpErr((p) => ({ ...p, [i]: validateMan(manpower[i]) }))}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:757: onChange={(e) => updateRow(manpower, setManpower, i, "qty", Number(e.target.value))}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:758: onBlur={() => setMpErr((p) => ({ ...p, [i]: validateMan(manpower[i]) }))}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:767: onChange={(e) => updateRow(manpower, setManpower, i, "remarks", e.target.value)}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:777: addRow<Manpower>(
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\PlannerReviewDetail.tsx:787: + Tambah Manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\WorkSchedule.tsx:34: backlog_assignments (manpower(id, name))
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\WorkSchedule.tsx:54: mechanics: b.backlog_assignments.map(a => ({ id: a.manpower.id, name: a.manpower.name }))
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\WorkSchedule.tsx:64: b.backlog_assignments.forEach(a => {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Backlog\WorkSchedule.tsx:65: uniqueMechanics.set(a.manpower.id, { value: a.manpower.id, label: a.manpower.name });
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:31: employee_id: string | null;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:114: // User biasa harus dipetakan ke employees.id melalui public.users.employee_id.
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:115: // Tidak menggunakan auth.users.id sebagai employee_id.
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:123: .select("employee_id, name, nrp")
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:130: if (!userProfile?.employee_id) {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:138: id: userProfile.employee_id,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\BorrowReturn.tsx:343: p_employee_id: borrower.id,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ToolRoom\pages\Reports.tsx:29: employee_id: string | null;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Dashboard.tsx:44: repair_reports_manpower: { manpower: { name: string } | null }[];
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Dashboard.tsx:145: .select(`*, equipment:equipment_id(name), problems:problems_id(name), repair_reports_manpower(manpower(name))`)
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Dashboard.tsx:208: r.repair_reports_manpower.forEach(m => {
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Dashboard.tsx:209: const mechanicName = m.manpower?.name;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Download.tsx:62: manpower:repair_reports_manpower(manpower:manpower_id(name)),
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\Download.tsx:145: 'Manpower': (item.manpower || []).map((m: any) => m.manpower?.name).join(', ')
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\RegisterUser.tsx:195: employee_id: selectedEmployee.id,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportDetail.tsx:49: {report.repair_reports_manpower?.length > 0 && (
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportDetail.tsx:51: <h3 className="text-lg font-semibold mb-2">Manpower</h3>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportDetail.tsx:53: {report.repair_reports_manpower.map((r: any) => (
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportDetail.tsx:54: <li key={r.manpower.id}>{r.manpower.name}</li>
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:40: manpower_ids: [],
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:109: const { data: manpower } = await supabase
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:110: .from('repair_reports_manpower')
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:111: .select('manpower_id')
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:116: manpower_ids: (manpower || []).map((m: any) => m.manpower_id)
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:138: 'finding', 'problems', 'activities', 'activity_type', 'area', 'manpower'
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:270: const { manpower_ids, ...payload } = form;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:319: await updateManpowerRelation(id, manpower_ids);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:331: await updateManpowerRelation(dataRes.id, manpower_ids);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:365: .from('repair_reports_manpower')
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:388: const { manpower_ids, ...payload } = form;
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:411: await updateManpowerRelation(id, manpower_ids);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:419: .from('repair_reports_manpower')
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:430: manpower_id: mid,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:432: const { error: insertError } = await supabase.from('repair_reports_manpower').insert(inserts);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportForm.tsx:557: {renderMultiSelect('Manpower', 'manpower_ids', 'manpower')}
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:58: repair_reports_manpower (
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:59: manpower ( name )
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:168: accessorKey: 'manpower',
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:169: header: 'Manpower',
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:171: row.original.repair_reports_manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\pages\ReportList.tsx:172: ?.map((m: any) => m.manpower?.name)
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:315: * 4. Manpower
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:394: "Butuh Manpower",
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:517: // SHEET 4: MANPOWER
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:520: const manpower = await fetchInBatches<ManpowerRow>(
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:521: "Manpower",
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:542: ...manpower.map((row) => [
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:553: "Manpower"
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportBacklogsExcel.ts:642: totalManpower: manpower.length,
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportExcel.ts:66: if (eMp) throw new Error('Gagal ambil manpower: ' + eMp.message);
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportExcel.ts:82: 'Butuh Sparepart', 'Butuh Tools', 'Butuh Manpower', 'Butuh Shutdown', 'Shutdown Required',
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportExcel.ts:135: // Manpower — kolom pertama "Backlog Kode"
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportExcel.ts:144: XLSX.utils.book_append_sheet(wb, shMp, 'Manpower');
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportShutdownSchedule.ts:14: assigned_mechanics:backlog_assignments(manpower(name)),
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportShutdownSchedule.ts:34: 'Manpower Allocation': item.assigned_mechanics.map(m => m.manpower.name).join(', '),
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportShutdownSchedule.ts:36: 'Manpower Need': item.additional_manpower.map(m => `${m.skill_required} (Qty: ${m.qty})`).join(', '),
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportWorkScheduleExcel.ts:19: assigned_mechanics:backlog_assignments(manpower(name, nrp))
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportWorkScheduleExcel.ts:36: 'Mekanik Bertugas': item.assigned_mechanics.map(m => m.manpower.name).join(',\n'),
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportWorkScheduleExcel.ts:45: 'Butuh Manpower Tambahan': item.need_manpower ? 'Ya' : 'Tidak',
+D:\00_Web Aplication\MSMApplication\MSMApplication\MSMApplication\src\utils\exportWorkScheduleExcel.ts:46: 'Manpower Tambahan': item.additional_manpower.map(m => `${m.skill_required} (Qty: ${m.qty})`).join(';\n'),

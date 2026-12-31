@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase';
 
 const tables = [
   'action', 'activities', 'activity_type', 'area', 'diagnosis', 'equipment',
-  'failure', 'finding', 'instruction', 'manpower', 'problems', 'reason', 'sub_component'
+  'failure', 'finding', 'instruction', 'problems', 'reason', 'sub_component'
 ];
 
 const Configuration = () => {

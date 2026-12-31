@@ -50,8 +50,8 @@ const ReportDetail = () => {
         <div className="mt-6">
           <h3 className="text-lg font-semibold mb-2">Manpower</h3>
           <ul className="list-disc list-inside">
-            {report.repair_reports_manpower.map((r: any) => (
-              <li key={r.manpower.id}>{r.manpower.name}</li>
+            {report.repair_reports_manpower.map((r: any, index: number) => (
+              <li key={r.employee?.id ?? index}>{r.employee?.name || 'Employee tidak ditemukan'}</li>
             ))}
           </ul>
         </div>
