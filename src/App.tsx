@@ -20,6 +20,7 @@ import ReportForm from "./pages/ReportForm";
 import ReportValidation from "./pages/ReportValidation";
 import Download from "./pages/Download";
 import Configuration from "./pages/Configuration";
+import WhatsAppNotificationAdmin from "./pages/WhatsAppNotificationAdmin";
 import UserActivation from "./pages/UserActivation";
 import BreakdownParetoPage from "./pages/BreakdownParetoPage";
 // import ReportEdit from "./pages/ReportEdit";
@@ -120,6 +121,7 @@ function AppRoutes() {
 
         {/* Admin Area */}
         <Route path="/konfigurasi" element={<ProtectedRoute adminOnly><Layout><Configuration /></Layout></ProtectedRoute>} />
+        <Route path="/admin/whatsapp-notifications" element={<ProtectedRoute adminOnly><Layout><WhatsAppNotificationAdmin /></Layout></ProtectedRoute>} />
         <Route path="/aktivasi" element={<ProtectedRoute adminOnly><Layout><UserActivation /></Layout></ProtectedRoute>} />
         <Route path="/employee-management" element={<ProtectedRoute adminOnly><Layout><EmployeeManagement /></Layout></ProtectedRoute>} />
 

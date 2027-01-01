@@ -25,6 +25,7 @@ import {
   UserRound,
   UserPlus,
   Users,
+  MessageCircle,
   Wrench,
   X,
   type LucideIcon,
@@ -358,6 +359,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     { path: "/register", label: "User Register", icon: UserPlus },
     { path: "/konfigurasi", label: "Configuration", icon: Settings },
     { path: "/aktivasi", label: "User Activation", icon: Users },
+    { path: "/admin/whatsapp-notifications", label: "WhatsApp Notification", icon: MessageCircle },
   ];
 
   const NAV_SYSTEM: NavItem[] = [

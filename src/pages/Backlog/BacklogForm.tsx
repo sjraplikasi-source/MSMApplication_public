@@ -1,5 +1,5 @@
 // src/pages/Backlog/BacklogForm.tsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -7,15 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import Select from 'react-select';
-import { useAuth } from '@/context/AuthContext';
-import { safeInsert } from "@/offline/safeDb"
-
-const STATUS = {
-  DRAFT: 'draft',
-  VALIDATED: 'validated',
-  REVIEWED: 'reviewed',
-  REJECTED: 'rejected',
-} as const;
+import { addToQueue } from '@/offline/queueService'
 
 //type SpareRow = { part_number: string; part_name: string; qty: number; remarks: string };
 type SpareRow = {
@@ -31,7 +23,9 @@ type ToolRow = { tool_name: string; specification: string; qty: number; remarks:
 type ManRow = { skill_required: string; qty: number; remarks: string };
 
 export default function BacklogForm() {
-  const { user } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const submissionIdRef = useRef<string>(crypto.randomUUID());
   const [date, setDate] = useState('');
   const [problem, setProblem] = useState('');
   const [selectedEquipment, setSelectedEquipment] = useState<any>(null);
@@ -174,6 +168,7 @@ useEffect(() => {
     setSpareparts([{ _cid: cid(), part_number: '', part_name: '', qty: 1, remarks: '' }]);
     setTools([{ tool_name: '', specification: '', qty: 1, remarks: '' }]);
     setManpower([{ skill_required: '', qty: 1, remarks: '' }]);
+    submissionIdRef.current = crypto.randomUUID();
     await generateNewCode();
   };
 
@@ -217,63 +212,78 @@ useEffect(() => {
 };
   
   const handleSubmit = async () => {
+    if (submittingRef.current) return;
     if (!selectedEquipment?.value || !date || !problem.trim()) {
       alert('Unit, tanggal, dan problem wajib diisi.');
       return;
     }
 
-    // Guard kode unik
-    const { data: existing } = await supabase
-      .from('backlogs')
-      .select('id')
-      .eq('registration_code', registrationCode)
-      .maybeSingle();
-    if (existing) {
-      setUsedCodes(prev => new Set(prev).add(registrationCode));
-      await generateNewCode();
-      return;
-    }
+    submittingRef.current = true;
+    setSubmitting(true);
 
-    const backlog = await safeInsert("backlogs", {
-  unit_code: selectedEquipment?.value || '',
-  date,
-  problem,
-  need_sparepart: needSparepart,
-  need_tools: needTools,
-  need_manpower: needManpower,
-  need_shutdown: needShutdown,
-  shutdown_required: needShutdown ? shutdownRequired === 'yes' : null,
-  registration_code: registrationCode,
-  priority: selectedPriority?.value || 'Low',
-  status: STATUS.DRAFT,
-  created_by: user?.id || null, 
-});
-    const backlogId = (backlog as any)?.id;
+    try {
+      const backlogPayload = {
+        unit_code: selectedEquipment.value,
+        date,
+        problem: problem.trim(),
+        need_sparepart: needSparepart,
+        need_tools: needTools,
+        need_manpower: needManpower,
+        need_shutdown: needShutdown,
+        shutdown_required: needShutdown ? (shutdownRequired === 'yes' ? true : shutdownRequired === 'no' ? false : null) : null,
+        registration_code: registrationCode,
+        priority: selectedPriority?.value || 'Low',
+      };
 
-if (needSparepart) {
-  // Filter item yang kosong agar tidak tersimpan
-  const filledSpareparts = spareparts.filter(
-    item => item.part_number.trim() || item.part_name.trim()
-  );
+      const sparepartPayload = needSparepart
+        ? spareparts
+            .filter(item => item.part_number.trim() || item.part_name.trim())
+            .map(({ _cid, uploading, ...item }) => item)
+        : [];
+      const toolPayload = needTools
+        ? tools.filter(item => item.tool_name.trim())
+        : [];
+      const manpowerPayload = needManpower
+        ? manpower.filter(item => item.skill_required.trim())
+        : [];
 
-  for (const item of filledSpareparts) {
-    // Hapus properti temporary sebelum insert
-    const { _cid, uploading, ...dbData } = item;
-    await safeInsert("backlog_spareparts", { backlog_id: backlogId, ...dbData });
-  }
-}
-    if (needTools) {
-      for (const item of tools) {
-        await safeInsert("backlog_tools", { backlog_id: backlogId, ...item });
+      if (navigator.onLine) {
+        const { error } = await supabase.rpc('create_backlog_with_notification', {
+          p_backlog: backlogPayload,
+          p_spareparts: sparepartPayload,
+          p_tools: toolPayload,
+          p_manpower: manpowerPayload,
+          p_submission_id: submissionIdRef.current,
+        });
+        if (error) throw error;
+
+        alert('Backlog berhasil didaftarkan. Notifikasi WhatsApp akan diproses melalui antrean sistem.');
+        await resetForm();
+      } else {
+        await addToQueue('CREATE_BACKLOG', {
+          backlog: backlogPayload,
+          spareparts: sparepartPayload,
+          tools: toolPayload,
+          manpower: manpowerPayload,
+          submissionId: submissionIdRef.current,
+        });
+
+        alert('Backlog tersimpan di perangkat dan menunggu sinkronisasi. Notifikasi WhatsApp baru dibuat setelah seluruh data berhasil tersimpan di server.');
+        await resetForm();
       }
-    }
-    if (needManpower) {
-      for (const item of manpower) {
-        await safeInsert("backlog_manpower", { backlog_id: backlogId, ...item });
+    } catch (submitError: any) {
+      console.error('Gagal mendaftarkan backlog:', submitError);
+      if (submitError?.code === '23505' || String(submitError?.message || '').toLowerCase().includes('registration_code')) {
+        setUsedCodes(prev => new Set(prev).add(registrationCode));
+        await generateNewCode();
+        alert('Registration Code bertabrakan dengan transaksi lain. Kode baru telah dibuat; silakan submit kembali.');
+      } else {
+        alert(`Gagal menyimpan Backlog: ${submitError?.message || 'Terjadi kesalahan'}. Data form tetap dipertahankan; submit kembali dengan form yang sama aman dari duplikasi.`);
       }
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
-
-    resetForm();
   };
 
   return (
@@ -457,7 +467,7 @@ if (needSparepart) {
         </div>
       )}
 
-      <Button onClick={handleSubmit}>Simpan Backlog</Button>
+      <Button onClick={handleSubmit} disabled={submitting}>{submitting ? 'Menyimpan...' : 'Simpan Backlog'}</Button>
     </div>
   );
 }

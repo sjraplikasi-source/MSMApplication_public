@@ -2,7 +2,7 @@
 // src/pages/ReportForm.tsx
 // =============================
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +13,8 @@ const ReportForm = () => {
   const { user } = useAuth();
   const { id } = useParams();
   const isEdit = Boolean(id);
+  // Stable key for safe retry if the DB commit succeeds but the response is lost.
+  const submissionIdRef = useRef<string>(crypto.randomUUID());
 
   const [form, setForm] = useState<any>({});
   const [masters, setMasters] = useState<any>({});
@@ -341,16 +343,16 @@ const ReportForm = () => {
           await updateEmployeeRelation(id, employee_ids || []);
         }
       } else {
-        const { data, error } = await supabase
-          .from('repair_reports')
-          .insert([cleanedPayload])
-          .select();
-        dataRes = data && data[0];
-        errorRes = error;
+        const { data, error } = await supabase.rpc('create_rm_activity_with_notification', {
+          p_report: cleanedPayload,
+          p_employee_ids: employee_ids || [],
+          p_submission_id: submissionIdRef.current,
+        });
 
-        if (!error && dataRes) {
-          createdReportId = dataRes.id;
-          await updateEmployeeRelation(dataRes.id, employee_ids || []);
+        errorRes = error;
+        if (!error && data) {
+          createdReportId = data as string;
+          dataRes = { id: createdReportId };
         }
       }
 
@@ -358,7 +360,9 @@ const ReportForm = () => {
         throw new Error(errorRes?.message || 'Gagal menyimpan laporan');
       }
 
-      if (form.hour_meter && form.equipment_id && form.start_date) {
+      // Create transactions write HM atomically inside the RPC. Keep the existing
+      // edit behaviour unchanged because editing must not emit a new WhatsApp event.
+      if (isEdit && form.hour_meter && form.equipment_id && form.start_date) {
         const hmValue = Number(form.hour_meter);
 
         const { error: hmError } = await supabase
@@ -382,18 +386,9 @@ const ReportForm = () => {
 
       navigate('/reports');
     } catch (submitError: any) {
-      if (!isEdit && createdReportId) {
-        await supabase
-          .from('repair_reports_manpower')
-          .delete()
-          .eq('report_id', createdReportId);
-
-        await supabase
-          .from('repair_reports')
-          .delete()
-          .eq('id', createdReportId);
-      }
-
+      // New-report writes are now one atomic database RPC. Do not compensate by
+      // deleting the report: a lost response may mean the transaction committed
+      // and the outbox event was already created. Retry reuses submissionIdRef.
       setError(submitError?.message || 'Gagal menyimpan laporan');
     } finally {
       setLoading(false);

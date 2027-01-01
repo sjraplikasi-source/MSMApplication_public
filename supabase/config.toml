@@ -428,3 +428,5 @@ entrypoint = "./functions/register-user/index.ts"
 
 [functions.people-workforce]
 verify_jwt = false
+[functions.whatsapp-notifications]
+verify_jwt = false
