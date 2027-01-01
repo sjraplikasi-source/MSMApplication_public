@@ -183,7 +183,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     String(role ?? "")
       .trim()
       .toLowerCase()
-      .replace(/[\s_]+/g, "");
+      .replace(/[\s_-]+/g, "");
 
   const roleKey = normalizeRole(user?.role);
   const isAdmin = ["admin", "administrator", "superadmin"].includes(roleKey);
@@ -247,6 +247,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       "/system/documentation",
     ],
     superintendent: [
+      "/people",
+      "/people/overview",
+      "/people/employees",
       "/dashboard",
       "/reports",
       "/validasi",
@@ -260,6 +263,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       "/system/documentation",
     ],
     supervisor: [
+      "/people",
+      "/people/overview",
+      "/people/employees",
       "/dashboard",
       "/reports",
       "/validasi",
@@ -342,8 +348,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     },
   ];
 
+  const NAV_PEOPLE: NavItem[] = [
+    { path: "/people/overview", label: "Overview", icon: LayoutDashboard },
+    { path: "/people/employees", label: "Employee Directory", icon: Users, prefix: "/people/employees" },
+    ...(isAdmin ? [{ path: "/employee-management", label: "Employee Master", icon: UserRound }] : []),
+  ];
+
   const NAV_ADMIN: NavItem[] = [
-    { path: "/employee-management", label: "Employee Master", icon: UserRound },
     { path: "/register", label: "User Register", icon: UserPlus },
     { path: "/konfigurasi", label: "Configuration", icon: Settings },
     { path: "/aktivasi", label: "User Activation", icon: Users },
@@ -384,6 +395,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         id: "SM",
         title: "Supply Management",
         items: NAV_SUPPLY.filter((item) => canSee(item.path)),
+      });
+    }
+
+    if (!isSupplyOnly && NAV_PEOPLE.some((item) => canSee(item.path))) {
+      menus.push({
+        id: "people",
+        title: "People & Capability",
+        items: NAV_PEOPLE.filter((item) => canSee(item.path)),
       });
     }
 

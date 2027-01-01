@@ -10,6 +10,9 @@ import HomePage from "./pages/HomePage";
 import Login from "./pages/Login";
 import RegisterUser from "./pages/RegisterUser";
 import EmployeeManagement from "./pages/EmployeeManagement";
+import PeopleOverview from "./pages/PeopleCapability/Overview";
+import EmployeeDirectory from "./pages/PeopleCapability/EmployeeDirectory";
+import EmployeeProfile from "./pages/PeopleCapability/EmployeeProfile";
 import Dashboard from "./pages/Dashboard";
 import ReportList from "./pages/ReportList";
 import ReportDetail from "./pages/ReportDetail";
@@ -56,9 +59,10 @@ const MineRouter = lazy(() => import("@/pages/MineMaintenance/MineRouter"));
 // ======================================================
 // ProtectedRoute Component
 // ======================================================
-const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({
+const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean; allowedRoles?: string[] }> = ({
   children,
   adminOnly = false,
+  allowedRoles,
 }) => {
   const { user, loading } = useAuth();
 
@@ -73,8 +77,14 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
 
   // Jika belum login
   if (!user) return <Navigate to="/login" replace />;
-  // Jika bukan admin tapi mengakses halaman admin
-  if (adminOnly && user.role !== "admin") return <Navigate to="/dashboard" replace />;
+  const role = String(user.role ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  const isAdmin = ["admin", "administrator", "superadmin"].includes(role);
+
+  // Akses Admin tetap eksklusif; modul People dibatasi pada role yang ditetapkan.
+  if (adminOnly && !isAdmin) return <Navigate to="/dashboard" replace />;
+  if (allowedRoles && !allowedRoles.map((value) => value.toLowerCase().replace(/[\s_-]+/g, "")).includes(role)) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return <>{children}</>;
 };
@@ -101,6 +111,12 @@ function AppRoutes() {
         <Route path="/reports/:id" element={<ProtectedRoute><Layout><ReportDetail /></Layout></ProtectedRoute>} />
         <Route path="/validasi" element={<ProtectedRoute><Layout><ReportValidation /></Layout></ProtectedRoute>} />
         <Route path="/download" element={<ProtectedRoute><Layout><Download /></Layout></ProtectedRoute>} />
+
+        {/* People & Capability */}
+        <Route path="/people" element={<Navigate to="/people/overview" replace />} />
+        <Route path="/people/overview" element={<ProtectedRoute allowedRoles={["admin", "supervisor", "superintendent", "administrator", "superadmin"]}><Layout><PeopleOverview /></Layout></ProtectedRoute>} />
+        <Route path="/people/employees" element={<ProtectedRoute allowedRoles={["admin", "supervisor", "superintendent", "administrator", "superadmin"]}><Layout><EmployeeDirectory /></Layout></ProtectedRoute>} />
+        <Route path="/people/employees/:id" element={<ProtectedRoute allowedRoles={["admin", "supervisor", "superintendent", "administrator", "superadmin"]}><Layout><EmployeeProfile /></Layout></ProtectedRoute>} />
 
         {/* Admin Area */}
         <Route path="/konfigurasi" element={<ProtectedRoute adminOnly><Layout><Configuration /></Layout></ProtectedRoute>} />
